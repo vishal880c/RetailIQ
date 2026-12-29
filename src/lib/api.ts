@@ -1,12 +1,29 @@
 import type { AppSettings } from '../types';
 
-// Keep auth tokens strictly in memory (never written to localStorage/sessionStorage)
-let authToken: string | null = null;
-let shopAuthToken: string | null = null;
+let authToken: string | null = (() => {
+  try {
+    return localStorage.getItem('riq_auth_token');
+  } catch {
+    return null;
+  }
+})();
+let shopAuthToken: string | null = (() => {
+  try {
+    return localStorage.getItem('riq_shop_auth_token');
+  } catch {
+    return null;
+  }
+})();
 let onUnauthorized: (() => void) | null = null;
 
 export function setAuthToken(token: string | null) {
   authToken = token;
+  try {
+    if (token) localStorage.setItem('riq_auth_token', token);
+    else localStorage.removeItem('riq_auth_token');
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function getAuthToken(): string | null {
@@ -15,6 +32,12 @@ export function getAuthToken(): string | null {
 
 export function setShopAuthToken(token: string | null) {
   shopAuthToken = token;
+  try {
+    if (token) localStorage.setItem('riq_shop_auth_token', token);
+    else localStorage.removeItem('riq_shop_auth_token');
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function getShopAuthToken(): string | null {

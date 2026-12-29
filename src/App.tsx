@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useClerk } from '@clerk/react';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
-import { apiRequest, setAuthToken, setUnauthorizedHandler } from './lib/api';
+import { apiRequest, getAuthToken, setAuthToken, setUnauthorizedHandler } from './lib/api';
 import { registerClerkSignOut, signOutGoogle } from './lib/firebaseAuth';
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
@@ -98,6 +98,17 @@ export default function App() {
       setAuthToken(null);
       setUser(null);
     });
+    const savedToken = getAuthToken();
+    if (savedToken) {
+      apiRequest<{ user: User }>('/api/auth/me')
+        .then((res) => {
+          setUser(res.user);
+          setViewMode(res.user.role === 'customer' ? 'shop' : 'admin');
+        })
+        .catch(() => {
+          setAuthToken(null);
+        });
+    }
     return () => setUnauthorizedHandler(null);
   }, []);
 
