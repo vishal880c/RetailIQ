@@ -338,7 +338,7 @@ export function StorefrontApp({ darkMode, onToggleDarkMode, onOpenAdmin }: Store
 
       {/* Main Sticky Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-3">
           {/* Logo */}
           <button
             type="button"
@@ -359,7 +359,7 @@ export function StorefrontApp({ darkMode, onToggleDarkMode, onOpenAdmin }: Store
           </button>
 
           {/* Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-xl">
+          <form onSubmit={handleSearchSubmit} className="relative order-3 w-full sm:order-none sm:flex-1 sm:max-w-xl">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
