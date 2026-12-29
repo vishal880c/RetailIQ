@@ -4,7 +4,6 @@ import crypto3 from "node:crypto";
 import express from "express";
 import fs2 from "node:fs";
 import path2 from "node:path";
-import { createServer as createViteServer } from "vite";
 import { z as z2 } from "zod";
 
 // server/db.ts
@@ -7985,6 +7984,7 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3e3;
   const isProd = process.env.NODE_ENV === "production";
   if (!isProd) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa"
