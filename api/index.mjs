@@ -569,17 +569,56 @@ function verifyPassword(password, storedHash) {
   if (derived.length !== stored.length) return false;
   return crypto.timingSafeEqual(derived, stored);
 }
+var SESSION_SECRET = process.env.SESSION_SECRET || process.env.CLERK_SECRET_KEY || "retailiq-stateless-session-secret-2026";
 function createSession(userId) {
-  const token = crypto.randomBytes(32).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
   const now = /* @__PURE__ */ new Date();
   const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1e3);
-  db.prepare(
-    "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)"
-  ).run(tokenHash, userId, expires.toISOString(), now.toISOString());
+  const payload = Buffer.from(
+    JSON.stringify({ uid: userId, exp: expires.getTime() })
+  ).toString("base64url");
+  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+  const token = `v1.${payload}.${sig}`;
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  try {
+    db.prepare(
+      "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)"
+    ).run(tokenHash, userId, expires.toISOString(), now.toISOString());
+  } catch {
+  }
   return token;
 }
 function getUserByToken(token) {
+  if (token.startsWith("v1.")) {
+    const parts = token.split(".");
+    if (parts.length === 3) {
+      const [, payload, sig] = parts;
+      const expected = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+      if (sig === expected) {
+        try {
+          const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+          if (decoded.uid && decoded.exp && decoded.exp > Date.now()) {
+            const u = db.prepare(
+              "SELECT id, name, email, role, auth_provider, avatar_url, phone, linked_customer_id, created_at FROM users WHERE id = ?"
+            ).get(decoded.uid);
+            if (u) {
+              return {
+                id: u.id,
+                name: u.name,
+                email: u.email,
+                role: u.role,
+                authProvider: u.auth_provider,
+                avatarUrl: u.avatar_url,
+                phone: u.phone || "",
+                linkedCustomerId: u.linked_customer_id || "",
+                createdAt: u.created_at
+              };
+            }
+          }
+        } catch {
+        }
+      }
+    }
+  }
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
   const row = db.prepare(
     `SELECT u.id, u.name, u.email, u.role, u.auth_provider, u.avatar_url, u.phone, u.linked_customer_id, u.created_at, s.expires_at

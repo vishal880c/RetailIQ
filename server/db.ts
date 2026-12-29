@@ -553,18 +553,87 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, stored);
 }
 
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  process.env.CLERK_SECRET_KEY ||
+  'retailiq-stateless-session-secret-2026';
+
 export function createSession(userId: number): string {
-  const token = crypto.randomBytes(32).toString('hex');
-  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const now = new Date();
   const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  db.prepare(
-    'INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)'
-  ).run(tokenHash, userId, expires.toISOString(), now.toISOString());
+  const payload = Buffer.from(
+    JSON.stringify({ uid: userId, exp: expires.getTime() })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(payload)
+    .digest('base64url');
+  const token = `v1.${payload}.${sig}`;
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  try {
+    db.prepare(
+      'INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)'
+    ).run(tokenHash, userId, expires.toISOString(), now.toISOString());
+  } catch {
+    // Ignore on ephemeral/read-only instances; stateless token still validates
+  }
   return token;
 }
 
 export function getUserByToken(token: string): SafeUser | null {
+  if (token.startsWith('v1.')) {
+    const parts = token.split('.');
+    if (parts.length === 3) {
+      const [, payload, sig] = parts;
+      const expected = crypto
+        .createHmac('sha256', SESSION_SECRET)
+        .update(payload)
+        .digest('base64url');
+      if (sig === expected) {
+        try {
+          const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+            uid?: number;
+            exp?: number;
+          };
+          if (decoded.uid && decoded.exp && decoded.exp > Date.now()) {
+            const u = db
+              .prepare(
+                'SELECT id, name, email, role, auth_provider, avatar_url, phone, linked_customer_id, created_at FROM users WHERE id = ?'
+              )
+              .get(decoded.uid) as
+              | {
+                  id: number;
+                  name: string;
+                  email: string;
+                  role: 'admin' | 'analyst' | 'customer';
+                  auth_provider: 'local' | 'google';
+                  avatar_url: string;
+                  phone?: string;
+                  linked_customer_id?: string;
+                  created_at: string;
+                }
+              | undefined;
+            if (u) {
+              return {
+                id: u.id,
+                name: u.name,
+                email: u.email,
+                role: u.role,
+                authProvider: u.auth_provider,
+                avatarUrl: u.avatar_url,
+                phone: u.phone || '',
+                linkedCustomerId: u.linked_customer_id || '',
+                createdAt: u.created_at,
+              };
+            }
+          }
+        } catch {
+          // Fall through to DB lookup
+        }
+      }
+    }
+  }
+
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const row = db
     .prepare(
