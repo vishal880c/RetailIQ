@@ -189,8 +189,7 @@ body {
     radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%),
     radial-gradient(at 0% 100%, rgba(59, 130, 246, 0.12) 0px, transparent 50%);
   background-attachment: fixed;
-  background-size: 180% 180%;
-  animation: riq-ambient-shift 16s ease infinite;
+  background-size: 100% 100%;
 }
 
 .dark body {
