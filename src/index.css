@@ -1,0 +1,361 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth custom scrollbars for data tables and sidebar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* Made by Vishal animated signature */
+@keyframes vishal-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes vishal-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.22);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.16);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+@keyframes vishal-sparkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+
+@keyframes vishal-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.vishal-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #7c3aed,
+    #2563eb,
+    #14b8a6,
+    #ec4899,
+    #7c3aed
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vishal-shimmer 4.5s ease-in-out infinite;
+}
+
+.vishal-gradient-text-sidebar {
+  background-image: linear-gradient(
+    90deg,
+    #5eead4,
+    #f0abfc,
+    #93c5fd,
+    #5eead4
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vishal-shimmer 4.5s ease-in-out infinite;
+}
+
+.vishal-heartbeat {
+  animation: vishal-heartbeat 2.4s ease-in-out infinite;
+}
+
+.vishal-sparkle {
+  animation: vishal-sparkle 2.8s ease-in-out infinite;
+}
+
+.vishal-shine-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: vishal-shine 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   GLOBAL VIBRANT & ANIMATED THEME
+   ============================================================ */
+@keyframes riq-ambient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes riq-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  background-image:
+    radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.14) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.14) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(59, 130, 246, 0.12) 0px, transparent 50%);
+  background-attachment: fixed;
+  background-size: 180% 180%;
+  animation: riq-ambient-shift 16s ease infinite;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.22) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.18) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.16) 0px, transparent 48%),
+    radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.14) 0px, transparent 48%);
+}
+
+main section,
+main > div > section {
+  animation: riq-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+button {
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+main .rounded-2xl {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+main .group:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -8px rgba(124, 58, 237, 0.22);
+}
+
+header {
+  backdrop-filter: blur(14px);
+}
+
+/* ============================================================
+   FESTIVAL & THEME PRESETS (Diwali, Holi, Cyber Dark, Neon)
+   Full Dashboard + Storefront Effect
+   ============================================================ */
+html[data-festival="diwali"] body {
+  background-image:
+    radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.32) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(234, 88, 12, 0.28) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(251, 191, 36, 0.26) 0px, transparent 55%) !important;
+}
+html[data-festival="diwali"] header,
+html[data-festival="diwali"] nav {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+html[data-festival="diwali"] main .rounded-2xl,
+html[data-festival="diwali"] main .rounded-xl {
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  box-shadow: 0 6px 20px -8px rgba(245, 158, 11, 0.25) !important;
+}
+
+html[data-festival="holi"] body {
+  background-image:
+    radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.34) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.32) 0px, transparent 48%),
+    radial-gradient(at 0% 100%, rgba(163, 230, 53, 0.30) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(250, 204, 21, 0.32) 0px, transparent 48%) !important;
+}
+html[data-festival="holi"] header,
+html[data-festival="holi"] nav {
+  border-color: rgba(236, 72, 153, 0.45) !important;
+}
+html[data-festival="holi"] main .rounded-2xl,
+html[data-festival="holi"] main .rounded-xl {
+  border-color: rgba(236, 72, 153, 0.28) !important;
+  box-shadow: 0 6px 22px -8px rgba(236, 72, 153, 0.26) !important;
+}
+
+html[data-festival="cyber"] body {
+  background-color: #050814 !important;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.32) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.32) 0px, transparent 48%) !important;
+}
+html[data-festival="cyber"] header,
+html[data-festival="cyber"] nav {
+  background-color: rgba(5, 10, 26, 0.88) !important;
+  border-color: rgba(6, 182, 212, 0.45) !important;
+}
+html[data-festival="cyber"] main .rounded-2xl,
+html[data-festival="cyber"] main .rounded-xl {
+  border-color: rgba(6, 182, 212, 0.35) !important;
+  box-shadow: 0 0 18px -6px rgba(6, 182, 212, 0.35) !important;
+}
+
+html[data-festival="neon"] body {
+  background-color: #070312 !important;
+  background-image:
+    radial-gradient(at 15% 10%, rgba(244, 63, 94, 0.34) 0px, transparent 45%),
+    radial-gradient(at 85% 20%, rgba(52, 211, 153, 0.30) 0px, transparent 45%),
+    radial-gradient(at 50% 90%, rgba(139, 92, 246, 0.36) 0px, transparent 50%) !important;
+}
+html[data-festival="neon"] header,
+html[data-festival="neon"] nav {
+  background-color: rgba(12, 4, 28, 0.88) !important;
+  border-color: rgba(244, 63, 94, 0.45) !important;
+}
+html[data-festival="neon"] main .rounded-2xl,
+html[data-festival="neon"] main .rounded-xl {
+  border-color: rgba(139, 92, 246, 0.42) !important;
+  box-shadow: 0 0 22px -6px rgba(244, 63, 94, 0.38) !important;
+}
+
+/* Confetti celebration animation */
+@keyframes riq-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(-20px) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(160px) rotate(540deg) scale(0.7);
+  }
+}
+.riq-confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: riq-confetti-fall 1.8s ease-out forwards;
+}
+
+/* Smooth product image zoom, floating badges & modal pop-in */
+@keyframes riq-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes riq-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+main .group img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+main .group:hover img {
+  transform: scale(1.06);
+}
+
+main section:first-of-type {
+  animation: riq-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fixed > div {
+  animation: riq-pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float {
+  animation: riq-float 3s ease-in-out infinite;
+}

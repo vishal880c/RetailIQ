@@ -1,0 +1,6 @@
+{
+  "name": "Retail Customer Segmentation and Behavior-Based Marketing Intelligence Platform",
+  "description": "AI and Machine Learning powered retail analytics platform with K-Means customer segmentation, RFM behavior intelligence, campaign management, and CSV/PDF reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
