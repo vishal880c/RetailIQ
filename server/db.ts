@@ -14,12 +14,20 @@ import type {
   TransactionRecord,
 } from './types.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const SOURCE_DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? '/tmp' : SOURCE_DATA_DIR;
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
 const DB_PATH = path.join(DATA_DIR, 'retail_intelligence.sqlite');
+if (IS_VERCEL && !fs.existsSync(DB_PATH)) {
+  const bundledDb = path.join(SOURCE_DATA_DIR, 'retail_intelligence.sqlite');
+  if (fs.existsSync(bundledDb)) {
+    fs.copyFileSync(bundledDb, DB_PATH);
+  }
+}
 export const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA journal_mode = WAL;');
